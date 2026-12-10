@@ -58,11 +58,33 @@ public class SVersionTests
     [TestCase( "1.0.0-0.vNext.42.ci.pouf", "Invalid ci number in Exploratory CSVersion. (1.0.0-0.vNext.42.ci.pouf)" )]
     [TestCase( "1.0.0-0.vNext.ci.2", "Invalid potential Exploratory CSVersion. (1.0.0-0.vNext.ci.2)" )]
 
+    [TestCase( "1.0.0--ci.1+fake", "A conformant CI build version cannot be +fake. (1.0.0--ci.1+fake)" )]
+    [TestCase( "1.0.0-alpha.1.ci.2+fake", "To be conformant, only stable versions can have +fake metadata. (1.0.0-alpha.1.ci.2+fake)" )]
+    [TestCase( "1.0.0--ci.1+deprecated.invalid", "To be conformant, build metadata must have at most one +fake, +deprecated or +invalid metadata. (1.0.0--ci.1+deprecated.invalid)" )]
+
     public void mustBeCSVersion_SVersion_parse( string version, string expectedToString )
     {
         var v = SVersion.ParseNoThrow( version, mustBeCSVersion: true );
         v.IsValid.ShouldBeFalse();
         v.ToString().ShouldBe( expectedToString );
+    }
+
+    /// <summary>
+    /// A published CI version can be deprecated like any other one (and invalidated). It can't be a "+fake": a fake
+    /// declares a stable starting version.
+    /// </summary>
+    [TestCase( "1.0.0--ci.1+deprecated", true, false )]
+    [TestCase( "1.0.0--ci.1+invalid", false, true )]
+    [TestCase( "1.0.0-alpha.1.ci.2+deprecated", true, false )]
+    [TestCase( "1.0.0-0.vNext.1.ci.2+deprecated", true, false )]
+    public void CI_versions_can_be_deprecated_or_invalid( string version, bool deprecated, bool invalid )
+    {
+        var v = SVersion.ParseNoThrow( version, mustBeCSVersion: true );
+        v.IsValid.ShouldBeTrue( v.ErrorMessage );
+        v.IsCI.ShouldBeTrue();
+        v.IsCSVersion.ShouldBeTrue();
+        v.HasDeprecatedMetadata.ShouldBe( deprecated );
+        v.HasInvalidMetadata.ShouldBe( invalid );
     }
 
     [Test]
