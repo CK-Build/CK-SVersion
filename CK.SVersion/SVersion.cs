@@ -788,7 +788,7 @@ public partial class SVersion : IEquatable<SVersion>, IComparable<SVersion>
             // This is a potential CSVersion but to actually be conformant:
             // - Only stable versions can be +fake.
             // - It can be at most one among +fake, +deprecated and +invalid.
-            // - If it is a CI version, then it cannot be +fake or +deprecated (but may be +invalid).
+            // - If it is a CI version, then it cannot be +fake (but may be +deprecated or +invalid).
             if( hasFakeMetadata && kind != CSVersionKind.Stable )
             {
                 if( mustBeCSVersion )
@@ -810,11 +810,11 @@ public partial class SVersion : IEquatable<SVersion>, IComparable<SVersion>
                 csReleaseNumber = 0;
                 ciNumber = -1;
             }
-            else if( ciNumber >= 0 && (hasFakeMetadata || hasDeprecatedMetadata) )
+            else if( ciNumber >= 0 && hasFakeMetadata )
             {
                 if( mustBeCSVersion )
                 {
-                    return new SVersion( "A conformant CI build version cannot be +fake, +deprecated.", parsedText ?? buildMetaData );
+                    return new SVersion( "A conformant CI build version cannot be +fake.", parsedText ?? buildMetaData );
                 }
                 kind = CSVersionKind.None;
                 csReleaseNumber = 0;
