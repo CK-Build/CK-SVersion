@@ -43,8 +43,9 @@ namespace CK.Core;
 ///     Only <see cref="CSVersionKind.Stable"/> versions can be "+fake" versions.
 ///     </item>
 ///     <item>
-///     If it is a CI version (<see cref="SVersion.IsCI"/> is true), then <see cref="SVersion.HasFakeMetadata"/> and
-///     <see cref="SVersion.HasDeprecatedMetadata"/> are false (<see cref="SVersion.HasInvalidMetadata"/> may be true).
+///     If it is a CI version (<see cref="SVersion.IsCI"/> is true), then <see cref="SVersion.HasFakeMetadata"/> is false
+///     (<see cref="SVersion.HasDeprecatedMetadata"/> or <see cref="SVersion.HasInvalidMetadata"/> may be true): a
+///     published CI version can be deprecated like any other one.
 ///     </item>
 /// </list>
 /// <para>
